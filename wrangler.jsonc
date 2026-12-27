@@ -1,14 +1,6 @@
 {
   "assets": {
-    "directory": "./",
-    "fallback_document": "index.html"
+    "directory": "./"
   },
-  "compatibility_date": "2026-12-27",
-  "rules": [
-    {
-      "type": "worker",
-      "glob": "/*",
-      "script": "default"
-    }
-  ]
+  "compatibility_date": "2026-12-27"
 }
