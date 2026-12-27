@@ -1,0 +1,1727 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ODDIX BET — Oddex Coin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root, [data-theme="dark"] {
+      --bg-primary: #0B1220;
+      --bg-secondary: #111C30;
+      --bg-card: #152238;
+      --bg-input: #101B2D;
+      --accent: #22D3EE;
+      --accent-hover: #06B6D4;
+      --text-primary: #F8FAFC;
+      --text-secondary: #94A3B8;
+      --border: #26364D;
+      --success: #22C55E;
+      --error: #F43F5E;
+      --warning: #F59E0B;
+      --shadow: 0 18px 45px rgba(0, 0, 0, 0.42);
+    }
+
+    [data-theme="light"] {
+      --bg-primary: #F4F7FB;
+      --bg-secondary: #FFFFFF;
+      --bg-card: #FFFFFF;
+      --bg-input: #EEF2F7;
+      --accent: #0891B2;
+      --accent-hover: #0E7490;
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --border: #DCE4EE;
+      --success: #16A34A;
+      --error: #E11D48;
+      --warning: #D97706;
+      --shadow: 0 14px 35px rgba(15, 23, 42, 0.10);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      min-height: 100%;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    .hidden { display: none !important; }
+
+    #boot-loader {
+      position: fixed; inset: 0; background: var(--bg-primary);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; z-index: 9999;
+    }
+    .spinner {
+      width: 34px; height: 34px; border: 3px solid rgba(34, 211, 238, 0.22);
+      border-top-color: var(--accent); border-radius: 50%; animation: spin 0.75s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .auth-gate { min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .auth-card {
+      width: 100%; max-width: 420px; background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 20px; padding: 30px 26px; box-shadow: var(--shadow);
+    }
+    .brand-center { text-align: center; margin-bottom: 24px; }
+    .logo { font-size: 26px; font-weight: 800; letter-spacing: 0.04em; }
+    .logo .x { color: var(--accent); }
+    .logo .bet { color: var(--text-secondary); margin-left: 3px; }
+    .slogan { font-size: 10px; letter-spacing: 0.18em; color: var(--text-secondary); font-weight: 600; margin-top: 4px; }
+
+    .shell { display: flex; min-height: 100dvh; }
+    .sidebar {
+      width: 246px; background: var(--bg-secondary); border-right: 1px solid var(--border);
+      position: fixed; top: 0; left: 0; bottom: 0; z-index: 50; display: flex; flex-direction: column;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .side-brand { height: 68px; padding: 0 20px; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; justify-content: center; }
+    .side-nav { padding: 12px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+    .side-btn {
+      width: 100%; display: flex; align-items: center; gap: 11px; padding: 11px 12px;
+      background: none; border: none; border-radius: 11px; color: var(--text-secondary);
+      font-family: inherit; font-size: 14px; font-weight: 500; cursor: pointer; text-align: left;
+    }
+    .side-btn:hover { background: rgba(148, 163, 184, 0.1); color: var(--text-primary); }
+    .side-btn.active { background: rgba(34, 211, 238, 0.15); color: var(--accent); font-weight: 600; }
+    .side-btn.danger { color: var(--error); margin-top: auto; }
+    .side-btn svg { width: 18px; height: 18px; flex-shrink: 0; }
+
+    .main { flex: 1; margin-left: 246px; display: flex; flex-direction: column; min-width: 0; }
+    .topbar {
+      height: 68px; background: var(--bg-secondary); border-bottom: 1px solid var(--border);
+      padding: 0 20px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      position: sticky; top: 0; z-index: 40;
+    }
+    .topbar-l { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .burger {
+      display: none; width: 38px; height: 38px; border-radius: 10px;
+      background: var(--bg-card); border: 1px solid var(--border); color: var(--text-primary);
+      align-items: center; justify-content: center; cursor: pointer;
+    }
+    .page-title { font-size: 17px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .topbar-r { display: flex; align-items: center; gap: 8px; }
+    .coin-pill {
+      display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px 5px 6px;
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 99px;
+      color: var(--accent); font-size: 12.5px; font-weight: 800; cursor: pointer; white-space: nowrap;
+      perspective: 260px;
+    }
+
+    /* 3D Two-Sided Spinning ODX Coin */
+    .odx-3d-coin {
+      position: relative;
+      width: 24px;
+      height: 24px;
+      transform-style: preserve-3d;
+      animation: odxSpin3D 5.5s linear infinite;
+      flex-shrink: 0;
+    }
+    .odx-face {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      backface-visibility: hidden;
+      display: grid;
+      place-items: center;
+      border: 1.5px solid #67E8F9;
+      background: radial-gradient(circle at 30% 25%, #1E3A5F 0%, #0B1220 75%);
+      box-shadow: 0 0 8px rgba(34, 211, 238, 0.45), inset 0 0 4px rgba(34, 211, 238, 0.35);
+    }
+    .odx-face::after {
+      content: "";
+      position: absolute;
+      inset: 2px;
+      border-radius: 50%;
+      border: 1px dashed rgba(103, 232, 249, 0.5);
+      pointer-events: none;
+    }
+    .odx-face-front { transform: translateZ(1px); }
+    .odx-face-back { transform: rotateY(180deg) translateZ(1px); }
+    .odx-coin-text {
+      font-size: 6.5px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      color: #67E8F9;
+      line-height: 1;
+      text-shadow: 0 0 4px rgba(34, 211, 238, 0.65);
+    }
+    .odx-coin-x {
+      width: 11px;
+      height: 11px;
+      color: #67E8F9;
+      filter: drop-shadow(0 0 3px rgba(34, 211, 238, 0.65));
+    }
+    @keyframes odxSpin3D {
+      0% { transform: rotateY(0deg); }
+      100% { transform: rotateY(360deg); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .odx-3d-coin { animation: none; }
+    }
+
+    .icon-btn {
+      position: relative; width: 36px; height: 36px; border-radius: 10px;
+      background: var(--bg-card); border: 1px solid var(--border); color: var(--text-primary);
+      display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .notif-dot { position: absolute; top: 6px; right: 6px; width: 7px; height: 7px; border-radius: 50%; background: var(--error); }
+    .avatar-btn {
+      width: 36px; height: 36px; border-radius: 50%; background: rgba(34, 211, 238, 0.14);
+      border: 1px solid var(--accent); color: var(--text-secondary);
+      display: inline-flex; align-items: center; justify-content: center; cursor: pointer; overflow: hidden;
+    }
+    .avatar-btn svg { width: 22px; height: 22px; }
+
+    .content { flex: 1; padding: 20px; max-width: 1120px; width: 100%; margin: 0 auto; }
+    .view { display: none; animation: fadeUp 0.2s ease; }
+    .view.active { display: block; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 18px; box-shadow: var(--shadow); }
+    .row-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; position: relative; }
+    .title { font-size: 16px; font-weight: 700; }
+
+    .feed-tabs {
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px;
+      background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 999px;
+    }
+    .feed-tab {
+      height: 32px; padding: 0 14px; border: none; border-radius: 999px;
+      background: transparent; color: var(--text-secondary); font-family: inherit;
+      font-size: 12.5px; font-weight: 700; cursor: pointer; transition: all 0.16s ease;
+    }
+    .feed-tab.active { background: var(--accent); color: #0B1220; }
+
+    .dots-wrap { position: relative; }
+    .dots-btn {
+      width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--bg-card); color: var(--text-primary); font-size: 18px; font-weight: 800;
+      display: inline-flex; align-items: center; justify-content: center; cursor: pointer; line-height: 1;
+    }
+    .dots-btn:hover { border-color: var(--accent); }
+    .dots-menu {
+      position: absolute; top: 40px; right: 0; min-width: 170px;
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 6px; box-shadow: var(--shadow); z-index: 80;
+    }
+    .dots-item {
+      width: 100%; text-align: left; padding: 10px 12px; border: none; border-radius: 8px;
+      background: none; color: var(--text-primary); font-family: inherit; font-size: 13px;
+      font-weight: 600; cursor: pointer;
+    }
+    .dots-item:hover { background: rgba(148, 163, 184, 0.12); }
+    .dots-item.danger { color: var(--error); }
+
+    .matches-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+    .match-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 11px; }
+    .match-meta { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 12px; color: var(--text-secondary); flex-wrap: wrap; }
+    .match-title { font-size: 16px; font-weight: 700; line-height: 1.35; }
+    .timing-strip {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); gap: 5px;
+      font-size: 11px; color: var(--text-secondary); background: var(--bg-secondary);
+      border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px;
+    }
+    .timing-strip strong { color: var(--text-primary); }
+
+    .odds-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .odds-grid.yn-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .odd-btn {
+      padding: 10px 6px; border-radius: 10px; background: var(--bg-input); border: 1px solid var(--border);
+      color: var(--text-primary); font-family: inherit; cursor: pointer; text-align: center; transition: all 0.16s ease;
+    }
+    .odd-btn:hover:not(:disabled) { border-color: var(--accent); }
+    .odd-btn.yes-btn { border-color: rgba(34, 197, 94, 0.5); }
+    .odd-btn.yes-btn .odd-k, .odd-btn.yes-btn .odd-v { color: #4ADE80; }
+    .odd-btn.no-btn { border-color: rgba(244, 63, 94, 0.5); }
+    .odd-btn.no-btn .odd-k, .odd-btn.no-btn .odd-v { color: #FDA4AF; }
+    .odd-btn.selected { border-color: var(--accent); background: rgba(34, 211, 238, 0.16); color: var(--accent); }
+    .odd-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .odd-k { display: block; font-size: 11px; color: var(--text-secondary); font-weight: 700; }
+    .odd-v { display: block; font-size: 14px; font-weight: 800; margin-top: 2px; }
+
+    .badge { display: inline-flex; padding: 3px 9px; border-radius: 99px; font-size: 11px; font-weight: 700; text-transform: uppercase; }
+    .badge-open, .badge-won, .badge-approved { background: rgba(34, 197, 94, 0.14); color: var(--success); }
+    .badge-pending, .badge-locked { background: rgba(245, 158, 11, 0.14); color: var(--warning); }
+    .badge-lost, .badge-rejected, .badge-cancelled { background: rgba(244, 63, 94, 0.14); color: var(--error); }
+    .badge-yn { background: rgba(34, 211, 238, 0.14); color: var(--accent); }
+
+    .story-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      flex-wrap: wrap; margin-bottom: 12px; background: var(--bg-card);
+      border: 1px solid var(--border); border-radius: 14px; padding: 11px 14px;
+    }
+    .winner-green {
+      border: 2px solid var(--success) !important;
+      background: rgba(34, 197, 94, 0.10) !important;
+      box-shadow: 0 0 18px rgba(34, 197, 94, 0.2);
+    }
+    .result-note {
+      margin-top: 8px; padding: 9px 12px; border-radius: 10px;
+      background: rgba(34, 197, 94, 0.12); border-left: 3px solid var(--success);
+      font-size: 12.5px; color: #DCFCE7;
+    }
+    [data-theme="light"] .result-note { color: #14532D; }
+    .reject-note {
+      margin-top: 6px; padding: 8px 11px; border-radius: 9px;
+      background: rgba(244, 63, 94, 0.12); border-left: 3px solid var(--error);
+      font-size: 12px; color: #FECDD3;
+    }
+    [data-theme="light"] .reject-note { color: #9F1239; }
+
+    .seg-tabs {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 5px;
+      background: var(--bg-input); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 14px;
+    }
+    .seg-btn {
+      height: 38px; border: none; border-radius: 9px; background: none; color: var(--text-secondary);
+      font-family: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer;
+    }
+    .seg-btn.active { background: var(--accent); color: #0B1220; }
+    .note-box {
+      padding: 11px 13px; border-radius: 11px; background: rgba(34, 211, 238, 0.09);
+      border: 1px solid rgba(34, 211, 238, 0.3); font-size: 12.5px; margin-bottom: 14px;
+    }
+    .warn-box {
+      padding: 11px 13px; border-radius: 11px; background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.35); color: var(--warning); font-size: 12.5px; margin-bottom: 14px;
+    }
+    .turnover-bar-wrap {
+      height: 7px; border-radius: 99px; background: rgba(148, 163, 184, 0.22);
+      overflow: hidden; margin-top: 8px;
+    }
+    .turnover-bar-fill { height: 100%; background: var(--accent); border-radius: 99px; transition: width 0.25s ease; }
+    .turnover-bar-fill.done { background: var(--success); }
+
+    .copy-box {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 11px 13px; border-radius: 12px; background: var(--bg-input); border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+    .copy-num { font-size: 15px; font-weight: 800; letter-spacing: 0.03em; color: var(--accent); }
+
+    .picker-btn {
+      width: 100%; height: 44px; padding: 0 13px; border-radius: 12px;
+      background: var(--bg-input); border: 1px solid var(--border); color: var(--text-primary);
+      font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .picker-btn:hover { border-color: var(--accent); }
+
+    .profile-hero { display: flex; align-items: center; gap: 14px; }
+    .profile-av {
+      width: 56px; height: 56px; border-radius: 50%; background: rgba(34, 211, 238, 0.14);
+      border: 1px solid var(--accent); color: var(--text-secondary);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .profile-av svg { width: 34px; height: 34px; }
+    .menu-list { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+    .menu-row {
+      width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 15px 16px; background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 14px; color: var(--text-primary); font-family: inherit; font-size: 14.5px; font-weight: 600; cursor: pointer;
+    }
+    .menu-row:hover { border-color: var(--accent); }
+    .back-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+
+    .field { margin-bottom: 12px; }
+    .label { display: block; font-size: 12px; color: var(--text-secondary); font-weight: 600; margin-bottom: 6px; }
+    .input {
+      width: 100%; height: 42px; padding: 0 12px; background: var(--bg-input);
+      border: 1px solid var(--border); border-radius: 12px; color: var(--text-primary); font-family: inherit; font-size: 14px;
+    }
+    .input:focus { outline: none; border-color: var(--accent); }
+    .btn {
+      height: 42px; padding: 0 15px; border-radius: 11px; border: 1px solid transparent;
+      font-family: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--accent); color: #0B1220; width: 100%; }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+    .btn-secondary { background: var(--bg-secondary); border-color: var(--border); color: var(--text-primary); }
+    .btn-danger { background: rgba(244, 63, 94, 0.16); border-color: var(--error); color: var(--error); }
+    .btn-sm { height: 32px; padding: 0 11px; font-size: 12px; }
+    .link-btn { background: none; border: none; color: var(--accent); font-weight: 600; font-size: 13px; cursor: pointer; margin-top: 12px; width: 100%; }
+
+    .list { display: flex; flex-direction: column; gap: 10px; }
+    .list-item {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 13px 15px; display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+    }
+    .list-item.clickable { cursor: pointer; transition: border-color 0.16s ease; }
+    .list-item.clickable:hover { border-color: var(--accent); }
+    .empty { text-align: center; padding: 28px; color: var(--text-secondary); border: 1px dashed var(--border); border-radius: 12px; font-size: 13.5px; }
+
+    .slip-sheet {
+      position: fixed; right: 18px; bottom: 18px; width: min(370px, calc(100vw - 28px));
+      background: var(--bg-card); border: 1px solid var(--accent); border-radius: 16px;
+      padding: 16px; box-shadow: var(--shadow); z-index: 60;
+    }
+    .slip-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0; }
+    .detail-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 9px 12px; border-radius: 10px; background: var(--bg-input); font-size: 13px; margin-bottom: 7px;
+    }
+    .detail-row span { color: var(--text-secondary); }
+
+    .sheet-backdrop {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.68); backdrop-filter: blur(4px);
+      z-index: 120; display: flex; align-items: flex-end; justify-content: center;
+      opacity: 0; pointer-events: none; transition: opacity 0.22s ease;
+    }
+    .sheet-backdrop.open { opacity: 1; pointer-events: auto; }
+    .sheet {
+      width: 100%; max-width: 520px; background: var(--bg-card); border: 1px solid var(--border);
+      border-bottom: none; border-radius: 22px 22px 0 0; padding: 14px 18px 24px;
+      max-height: 90dvh; overflow-y: auto;
+      transform: translateY(100%); transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .sheet-backdrop.open .sheet { transform: translateY(0); }
+    .sheet-handle { width: 40px; height: 4px; border-radius: 99px; background: var(--border); margin: 0 auto 12px; }
+    .sheet-title { font-size: 16px; font-weight: 800; margin-bottom: 12px; }
+    .sheet-opt {
+      width: 100%; padding: 13px 14px; border-radius: 12px; background: var(--bg-input);
+      border: 1px solid var(--border); color: var(--text-primary); font-family: inherit;
+      font-size: 14px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .sheet-opt.active { border-color: var(--accent); color: var(--accent); }
+
+    #toasts { position: fixed; top: 76px; right: 16px; z-index: 150; display: flex; flex-direction: column; gap: 8px; }
+    .toast { padding: 11px 14px; border-radius: 10px; background: var(--bg-card); border: 1px solid var(--border); font-size: 13px; box-shadow: var(--shadow); }
+    .toast.ok { border-color: var(--success); color: var(--success); }
+    .toast.err { border-color: var(--error); color: var(--error); }
+
+    .backdrop { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.58); z-index: 45; }
+    .bottom-nav {
+      display: none; position: fixed; bottom: 0; left: 0; right: 0; height: 64px;
+      background: var(--bg-secondary); border-top: 1px solid var(--border); z-index: 45; justify-content: space-around;
+    }
+    .b-btn { flex: 1; background: none; border: none; color: var(--text-secondary); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 10.5px; font-weight: 600; cursor: pointer; }
+    .b-btn.active { color: var(--accent); }
+    .b-btn svg { width: 20px; height: 20px; }
+
+    @media (max-width: 820px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .backdrop.open { display: block; }
+      .main { margin-left: 0; padding-bottom: 80px; }
+      .burger { display: inline-flex; }
+      .bottom-nav { display: flex; }
+      .slip-sheet { bottom: 76px; right: 14px; }
+      .topbar { padding: 0 12px; }
+      .content { padding: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="boot-loader">
+    <div class="spinner"></div>
+    <p style="font-size:13px; color:var(--text-secondary);">ODDIX BET...</p>
+  </div>
+
+  <div id="toasts"></div>
+  <div id="backdrop" class="backdrop"></div>
+
+  <svg class="hidden" aria-hidden="true">
+    <symbol id="icon-silhouette" viewBox="0 0 24 24" fill="currentColor">
+      <circle cx="12" cy="8" r="4" opacity="0.72"></circle>
+      <path d="M4 20.5c0-3.8 3.6-6.5 8-6.5s8 2.7 8 6.5V22H4v-1.5Z" opacity="0.58"></path>
+    </symbol>
+  </svg>
+
+  <div id="auth-gate" class="auth-gate hidden">
+    <div class="auth-card">
+      <div class="brand-center">
+        <div class="logo">ODDI<span class="x">X</span><span class="bet">BET</span></div>
+        <div class="slogan" data-t="slogan">PREDICT YOUR GAME</div>
+      </div>
+
+      <form id="gate-login-form">
+        <div class="field">
+          <label class="label" data-t="email">Email</label>
+          <input type="email" id="gate-email" class="input" required autocomplete="email" />
+        </div>
+        <div class="field">
+          <label class="label" data-t="password">Password</label>
+          <input type="password" id="gate-password" class="input" required autocomplete="current-password" />
+        </div>
+        <button type="submit" class="btn btn-primary" data-t="sign_in">Sign In</button>
+        <button type="button" id="toggle-signup" class="link-btn" data-t="create_acc">Create Account</button>
+      </form>
+
+      <form id="gate-signup-form" class="hidden">
+        <div class="field">
+          <label class="label" data-t="full_name">Full Name</label>
+          <input type="text" id="gate-name" class="input" required />
+        </div>
+        <div class="field">
+          <label class="label" data-t="username">Username</label>
+          <input type="text" id="gate-username" class="input" required />
+        </div>
+        <div class="field">
+          <label class="label" data-t="email">Email</label>
+          <input type="email" id="gate-reg-email" class="input" required />
+        </div>
+        <div class="field">
+          <label class="label" data-t="password">Password</label>
+          <input type="password" id="gate-reg-pass" class="input" minlength="8" required />
+        </div>
+        <button type="submit" class="btn btn-primary" data-t="create_acc">Create Account</button>
+        <button type="button" id="toggle-login" class="link-btn" data-t="back_login">Back to Sign In</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="app-shell" class="shell hidden">
+    <aside id="sidebar" class="sidebar">
+      <div class="side-brand">
+        <div class="logo" style="font-size:21px;">ODDI<span class="x">X</span><span class="bet">BET</span></div>
+        <div class="slogan">ODDEX COIN</div>
+      </div>
+      <nav class="side-nav">
+        <button class="side-btn active" data-nav="matches">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
+          <span data-t="matches">Matches</span>
+        </button>
+        <button class="side-btn" data-nav="bets">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4V7Z"/><path d="M13 5v14"/></svg>
+          <span data-t="my_bets">Bets</span>
+        </button>
+        <button class="side-btn" data-nav="wallet">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>
+          <span data-t="wallet">Wallet</span>
+        </button>
+        <button class="side-btn" data-nav="profile">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span data-t="profile">Profile</span>
+        </button>
+        <button class="side-btn danger" id="side-logout">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+          <span data-t="logout">Logout</span>
+        </button>
+      </nav>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <div class="topbar-l">
+          <button id="burger" class="burger" aria-label="Menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" x2="21" y1="6" y2="6"/><line x1="3" x2="21" y1="12" y2="12"/><line x1="3" x2="21" y1="18" y2="18"/></svg>
+          </button>
+          <h1 id="page-title" class="page-title">Matches</h1>
+        </div>
+        <div class="topbar-r">
+          <button class="coin-pill" data-nav="wallet">
+            <span class="odx-3d-coin" aria-hidden="true">
+              <span class="odx-face odx-face-front"><span class="odx-coin-text">ODX</span></span>
+              <span class="odx-face odx-face-back">
+                <svg class="odx-coin-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M5 4l14 16M19 4L5 20"/>
+                </svg>
+              </span>
+            </span>
+            <span id="top-coins">0</span>
+            <span>ODX</span>
+          </button>
+          <button class="icon-btn" data-nav="bets" aria-label="Activity">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/></svg>
+            <span id="notif-dot" class="notif-dot hidden"></span>
+          </button>
+          <button class="avatar-btn" data-nav="profile" aria-label="Profile">
+            <svg><use href="#icon-silhouette"></use></svg>
+          </button>
+        </div>
+      </header>
+
+      <main class="content">
+        <section id="view-matches" class="view active">
+          <div class="row-head">
+            <h2 class="title" data-t="matches">Matches</h2>
+            <div class="feed-tabs" id="feed-tabs">
+              <button type="button" class="feed-tab active" data-feed="sports" data-t="tab_sports">Sports</button>
+              <button type="button" class="feed-tab" data-feed="opinion" data-t="tab_opinion">Opinion</button>
+            </div>
+          </div>
+          <div id="matches-grid" class="matches-grid"></div>
+        </section>
+
+        <section id="view-bets" class="view">
+          <div class="row-head">
+            <h2 class="title" data-t="my_bets">Bets</h2>
+            <div class="dots-wrap">
+              <button type="button" id="bets-dots-btn" class="dots-btn" aria-label="More options">&#8942;</button>
+              <div id="bets-dots-menu" class="dots-menu hidden">
+                <button type="button" id="bets-enter-del" class="dots-item danger" data-t="delete_bets_opt">Delete Bets</button>
+              </div>
+            </div>
+          </div>
+          <div id="bets-del-bar" class="story-bar hidden">
+            <label style="display:flex; align-items:center; gap:8px; font-size:13px; font-weight:700; cursor:pointer;">
+              <input type="checkbox" id="bets-select-all" />
+              <span data-t="select_all">Select All</span>
+            </label>
+            <div style="display:flex; gap:8px;">
+              <button type="button" id="bets-cancel-del" class="btn btn-secondary btn-sm" data-t="cancel">Cancel</button>
+              <button type="button" id="bets-del-btn" class="btn btn-danger btn-sm" disabled>Delete (0)</button>
+            </div>
+          </div>
+          <div id="bets-list" class="list"></div>
+        </section>
+
+        <section id="view-wallet" class="view">
+          <div class="card" style="max-width:520px; margin-bottom:18px;">
+            <div class="seg-tabs">
+              <button class="seg-btn active" data-wtab="deposit" data-t="deposit">Deposit</button>
+              <button class="seg-btn" data-wtab="withdraw" data-t="withdraw">Withdraw</button>
+            </div>
+
+            <div id="pending-lock-banner" class="warn-box hidden" data-t="pending_lock">
+              Pending request exists. Wait for Admin approval before submitting a new request.
+            </div>
+
+            <div id="wtab-deposit">
+              <div class="note-box" id="rate-note-text">Note: ৳100 = 1000 Oddex Coin (ODX).</div>
+
+              <div class="field">
+                <label class="label" data-t="method">Method</label>
+                <button type="button" id="dep-method-picker" class="picker-btn">
+                  <span id="dep-method-label">bKash</span>
+                  <span>&#9662;</span>
+                </button>
+              </div>
+
+              <div class="copy-box">
+                <div>
+                  <div class="label" style="margin:0;" data-t="deposit_num">Deposit Number</div>
+                  <div id="deposit-number-display" class="copy-num">01XXXXXXXXX</div>
+                </div>
+                <button type="button" id="copy-deposit-num" class="btn btn-secondary btn-sm" data-t="copy">Copy</button>
+              </div>
+
+              <form id="deposit-form">
+                <div class="field">
+                  <label class="label" data-t="amount_bdt">Amount (BDT ৳)</label>
+                  <input type="number" id="dep-bdt" class="input" min="100" step="50" value="100" required />
+                </div>
+                <div class="field">
+                  <label class="label" data-t="trx_id">Transaction ID (TrxID)</label>
+                  <input type="text" id="dep-trx" class="input" placeholder="TrxID" required />
+                </div>
+                <button type="submit" id="dep-submit-btn" class="btn btn-primary" data-t="req_deposit">Submit Deposit</button>
+              </form>
+            </div>
+
+            <div id="wtab-withdraw" class="hidden">
+              <div class="note-box" data-t="wd_note">Note: Minimum withdrawal is 1000 ODX.</div>
+              <div id="turnover-box" class="warn-box hidden">
+                <div id="turnover-msg"></div>
+                <div class="turnover-bar-wrap">
+                  <div id="turnover-bar" class="turnover-bar-fill" style="width:0%;"></div>
+                </div>
+              </div>
+              <form id="withdraw-form">
+                <div class="field">
+                  <label class="label" data-t="method">Method</label>
+                  <button type="button" id="wd-method-picker" class="picker-btn">
+                    <span id="wd-method-label">bKash</span>
+                    <span>&#9662;</span>
+                  </button>
+                </div>
+                <div class="field">
+                  <label class="label" data-t="acc_no">Account Number</label>
+                  <input type="text" id="wd-acc" class="input" placeholder="01XXXXXXXXX" required />
+                </div>
+                <div class="field">
+                  <label class="label" data-t="coins_wd">Oddex Coins (ODX)</label>
+                  <input type="number" id="wd-coins" class="input" min="1000" step="100" placeholder="1000" required />
+                </div>
+                <button type="submit" id="wd-submit-btn" class="btn btn-primary" data-t="req_withdraw">Submit Withdraw</button>
+              </form>
+            </div>
+          </div>
+
+          <div class="row-head">
+            <h3 class="title" data-t="history">History</h3>
+          </div>
+          <div id="wallet-list" class="list"></div>
+        </section>
+
+        <section id="view-profile" class="view">
+          <div class="card">
+            <div class="profile-hero">
+              <div class="profile-av">
+                <svg><use href="#icon-silhouette"></use></svg>
+              </div>
+              <div>
+                <div id="prof-display" style="font-size:18px; font-weight:800;">User</div>
+                <div id="prof-sub" style="font-size:13px; color:var(--text-secondary);">@username</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="menu-list">
+            <button class="menu-row" data-nav="edit-profile">
+              <span data-t="edit_profile">Edit Profile</span>
+              <span>&rsaquo;</span>
+            </button>
+            <button class="menu-row" data-nav="account-mgmt">
+              <span data-t="acc_mgmt">Account Management</span>
+              <span>&rsaquo;</span>
+            </button>
+            <button class="menu-row" data-nav="wallet">
+              <span data-t="wallet">Wallet</span>
+              <span>&rsaquo;</span>
+            </button>
+            <button class="menu-row" data-nav="settings">
+              <span data-t="settings">Settings</span>
+              <span>&rsaquo;</span>
+            </button>
+            <button class="menu-row" id="prof-logout" style="color:var(--error);">
+              <span data-t="logout">Logout</span>
+              <span>&rsaquo;</span>
+            </button>
+          </div>
+        </section>
+
+        <section id="view-account-mgmt" class="view">
+          <div class="back-bar">
+            <button class="btn btn-secondary btn-sm" data-nav="profile">&larr;</button>
+            <h2 class="title" data-t="acc_mgmt">Account Management</h2>
+          </div>
+          <div class="menu-list">
+            <button class="menu-row" data-nav="deposit-history">
+              <span data-t="dep_history">Deposit History</span>
+              <span>&rsaquo;</span>
+            </button>
+            <button class="menu-row" data-nav="withdraw-history">
+              <span data-t="wd_history">Withdraw History</span>
+              <span>&rsaquo;</span>
+            </button>
+          </div>
+        </section>
+
+        <section id="view-deposit-history" class="view">
+          <div class="back-bar">
+            <button class="btn btn-secondary btn-sm" data-nav="account-mgmt">&larr;</button>
+            <h2 class="title" data-t="dep_history">Deposit History</h2>
+          </div>
+          <div id="dep-history-list" class="list"></div>
+        </section>
+
+        <section id="view-withdraw-history" class="view">
+          <div class="back-bar">
+            <button class="btn btn-secondary btn-sm" data-nav="account-mgmt">&larr;</button>
+            <h2 class="title" data-t="wd_history">Withdraw History</h2>
+          </div>
+          <div id="wd-history-list" class="list"></div>
+        </section>
+
+        <section id="view-edit-profile" class="view">
+          <div class="back-bar">
+            <button class="btn btn-secondary btn-sm" data-nav="profile">&larr;</button>
+            <h2 class="title" data-t="edit_profile">Edit Profile</h2>
+          </div>
+          <div class="card" style="max-width:520px;">
+            <form id="edit-profile-form">
+              <div class="field">
+                <label class="label" data-t="full_name">Full Name</label>
+                <input type="text" id="edit-name" class="input" required />
+              </div>
+              <div class="field">
+                <label class="label" data-t="username">Username</label>
+                <input type="text" id="edit-username" class="input" required />
+              </div>
+              <div class="field">
+                <label class="label" data-t="email">Email</label>
+                <input type="email" id="edit-email" class="input" required />
+              </div>
+              <button type="submit" class="btn btn-primary" data-t="save">Save</button>
+            </form>
+          </div>
+        </section>
+
+        <section id="view-settings" class="view">
+          <div class="back-bar">
+            <button class="btn btn-secondary btn-sm" data-nav="profile">&larr;</button>
+            <h2 class="title" data-t="settings">Settings</h2>
+          </div>
+          <div class="card" style="max-width:520px;">
+            <div class="field">
+              <label class="label" data-t="lang_label">Language / ভাষা</label>
+              <button type="button" id="lang-picker" class="picker-btn">
+                <span id="lang-picker-label">English</span>
+                <span>&#9662;</span>
+              </button>
+            </div>
+            <div class="field">
+              <label class="label" data-t="theme_label">Appearance / থিম</label>
+              <button type="button" id="theme-picker" class="picker-btn">
+                <span id="theme-picker-label">Night (Dark)</span>
+                <span>&#9662;</span>
+              </button>
+            </div>
+            <div class="menu-list" style="margin-top:16px;">
+              <button type="button" id="reset-pass-btn" class="menu-row">
+                <span data-t="change_password">Change Password (Send Reset Link)</span>
+                <span>&rsaquo;</span>
+              </button>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div id="slip" class="slip-sheet hidden">
+    <div class="row-head" style="margin-bottom:6px;">
+      <span id="slip-category" class="badge badge-yn">Home Feed</span>
+      <button id="slip-close" class="btn btn-secondary btn-sm">&times;</button>
+    </div>
+    <div id="slip-match" style="font-size:14px; font-weight:800; line-height:1.35;"></div>
+    <div id="slip-pick" style="font-size:13px; color:var(--accent); font-weight:700; margin-top:4px;"></div>
+    <div class="slip-row">
+      <div class="field" style="margin:0;">
+        <label class="label" data-t="stake">Stake (ODX)</label>
+        <input type="number" id="slip-stake" class="input" min="10" step="10" placeholder="100" />
+      </div>
+      <div class="field" style="margin:0;">
+        <label class="label" data-t="est_win">Est. Return</label>
+        <input type="text" id="slip-win" class="input" readonly value="0 ODX" />
+      </div>
+    </div>
+    <button id="slip-submit" class="btn btn-primary" data-t="place_bet">Place Bet</button>
+  </div>
+
+  <div id="story-sheet-backdrop" class="sheet-backdrop">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="row-head" style="margin-bottom:8px;">
+        <span id="sd-category" class="badge badge-yn">Home Page</span>
+        <span id="sd-status" class="badge badge-pending">pending</span>
+      </div>
+      <div id="sd-title" class="sheet-title" style="margin-bottom:10px;">Event Title</div>
+      <div class="detail-row"><span data-t="sd_pick_lbl">Your Pick</span><strong id="sd-pick">-</strong></div>
+      <div class="detail-row"><span data-t="sd_stake_lbl">Stake / Odds</span><strong id="sd-stake">-</strong></div>
+      <div class="detail-row"><span data-t="sd_ret_lbl">Return / Payout</span><strong id="sd-return" style="color:var(--success);">-</strong></div>
+      <hr style="border:none; border-top:1px solid var(--border); margin:10px 0;" />
+      <div class="detail-row"><span data-t="sd_pub_lbl">Published At</span><strong id="sd-published">-</strong></div>
+      <div class="detail-row"><span data-t="sd_bet_lbl">Bet Placed At</span><strong id="sd-bet-time">-</strong></div>
+      <div class="detail-row"><span data-t="sd_lock_lbl">Lock Time</span><strong id="sd-lock-time">-</strong></div>
+      <div class="detail-row"><span data-t="sd_set_lbl">Settled At</span><strong id="sd-soldout-time">-</strong></div>
+      <div id="sd-note" class="result-note hidden"></div>
+      <button type="button" id="sd-close" class="btn btn-primary" style="margin-top:12px;" data-t="close">Close</button>
+    </div>
+  </div>
+
+  <div id="sheet-backdrop" class="sheet-backdrop">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div id="sheet-title" class="sheet-title">Select</div>
+      <div id="sheet-options"></div>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="b-btn active" data-nav="matches">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
+      <span data-t="matches">Matches</span>
+    </button>
+    <button class="b-btn" data-nav="bets">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4V7Z"/><path d="M13 5v14"/></svg>
+      <span data-t="my_bets">Bets</span>
+    </button>
+    <button class="b-btn" data-nav="wallet">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>
+      <span data-t="wallet">Wallet</span>
+    </button>
+    <button class="b-btn" data-nav="profile">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span data-t="profile">Profile</span>
+    </button>
+  </nav>
+
+  <script type="module">
+    import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-app.js";
+    import {
+      getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword,
+      updateProfile, signOut, updateEmail, sendPasswordResetEmail
+    } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-auth.js";
+    import {
+      getFirestore, collection, doc, getDoc, setDoc, addDoc, updateDoc, runTransaction,
+      query, where, onSnapshot, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBCLJ_b01aJVymN12Fuj2UneN2lC_58R5M",
+      authDomain: "oddix-bettin.firebaseapp.com",
+      projectId: "oddix-bettin",
+      storageBucket: "oddix-bettin.firebasestorage.app",
+      messagingSenderId: "370976576507",
+      appId: "1:370976576507:web:922a0a67717df5ba27f15e",
+      measurementId: "G-4TXLEX4JTX"
+    };
+
+    const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const TEXT = {
+      en: {
+        slogan: "PREDICT YOUR GAME", email: "Email", password: "Password",
+        full_name: "Full Name", username: "Username", trx_id: "Transaction ID (TrxID)",
+        matches: "Matches", my_bets: "Bets", wallet: "Wallet", profile: "Profile",
+        tab_sports: "Sports", tab_opinion: "Opinion",
+        logout: "Logout", deposit: "Deposit", withdraw: "Withdraw", method: "Method",
+        deposit_num: "Deposit Number", copy: "Copy", copied: "Copied",
+        amount_bdt: "Amount (BDT ৳)", req_deposit: "Submit Deposit",
+        acc_no: "Account Number", coins_wd: "Oddex Coins (ODX)", req_withdraw: "Submit Withdraw",
+        history: "History", wd_note: "Note: Minimum withdrawal is 1000 ODX.",
+        edit_profile: "Edit Profile", acc_mgmt: "Account Management",
+        dep_history: "Deposit History", wd_history: "Withdraw History",
+        settings: "Settings",
+        lang_label: "Language", theme_label: "Appearance",
+        theme_dark: "Night (Dark)", theme_light: "Day (Light)",
+        change_password: "Change Password (Send Reset Link)",
+        bet_slip: "Bet Slip", stake: "Stake (ODX)", est_win: "Est. Return", place_bet: "Place Bet",
+        save: "Save", sign_in: "Sign In", create_acc: "Create Account", back_login: "Back to Sign In",
+        select_all: "Select All", delete_selected: "Delete", cancel: "Cancel", delete_bets_opt: "Delete Bets",
+        close: "Close",
+        pending_lock: "Pending request exists. Wait for Admin approval before submitting a new request.",
+        posted: "Posted", lock: "Lock", not_set: "Not set",
+        yes_btn: "YES", no_btn: "NO", yes_no_badge: "OPINION",
+        open: "open", locked: "locked",
+        no_matches: "No active posts in this category.",
+        no_bets: "No bets yet.",
+        no_wallet: "No wallet history.",
+        no_dep_hist: "No deposit history yet.",
+        no_wd_hist: "No withdraw history yet.",
+        betting_on: "Betting on:",
+        tap_details: "Tap for full details & timings →",
+        sd_pick_lbl: "Your Pick", sd_stake_lbl: "Stake / Odds", sd_ret_lbl: "Return / Payout",
+        sd_pub_lbl: "Published At", sd_bet_lbl: "Bet Placed At", sd_lock_lbl: "Lock Time", sd_set_lbl: "Settled At",
+        won_prefix: "Won", potential_suffix: "Potential",
+        rej_reason: "Reason",
+        coins_added: (n) => `🎉 +${n} ODX added to your balance!`,
+        bet_submitted: "Bet submitted", bets_hidden: "Selected bets hidden",
+        deposit_sent: "Deposit request sent", withdraw_sent: "Withdraw request sent",
+        profile_updated: "Profile updated", reset_sent: "Reset link sent",
+        min_stake: "Min 10 ODX", post_locked: "This post is locked", no_coins: "Insufficient ODX",
+        pending_err: "Pending request exists", invalid_dep: "Enter valid amount & TrxID",
+        invalid_wd: "Min 1000 ODX & account", invalid_prof: "Invalid name/username",
+        turnover_err: (rem, req) => `Bet ${rem} more ODX to unlock withdraw (50% rule: ${req} ODX required).`,
+        turnover_ok: (played, req) => `Turnover complete: ${played} / ${req} ODX bet.`,
+        picker_dep: "Deposit Method", picker_wd: "Withdraw Method", picker_lang: "Language", picker_theme: "Theme",
+        home_feed: "Home Feed", default_event: "Event", default_match: "Match",
+        status_map: { open: "open", locked: "locked", pending: "pending", won: "won", lost: "lost", approved: "approved", rejected: "rejected", cancelled: "cancelled" }
+      },
+      bn: {
+        slogan: "আপনার গেম প্রেডিক্ট করুন", email: "ইমেইল", password: "পাসওয়ার্ড",
+        full_name: "পুরো নাম", username: "ইউজারনেম", trx_id: "ট্রানজ্যাকশন আইডি (TrxID)",
+        matches: "ম্যাচসমূহ", my_bets: "বেটসমূহ", wallet: "ওয়ালেট", profile: "প্রোফাইল",
+        tab_sports: "Sports", tab_opinion: "Opinion",
+        logout: "লগআউট", deposit: "ডিপোজিট", withdraw: "উইথড্র", method: "মেথড",
+        deposit_num: "ডিপোজিট নম্বর", copy: "কপি", copied: "কপি হয়েছে",
+        amount_bdt: "পরিমাণ (টাকা ৳)", req_deposit: "ডিপোজিট পাঠান",
+        acc_no: "অ্যাকাউন্ট নম্বর", coins_wd: "ওডেক্স কয়েন (ODX)", req_withdraw: "উইথড্র পাঠান",
+        history: "হিস্টোরি", wd_note: "নোট: সর্বনিম্ন উইথড্র ১০০০ ODX।",
+        edit_profile: "প্রোফাইল এডিট", acc_mgmt: "অ্যাকাউন্ট ম্যানেজমেন্ট",
+        dep_history: "ডিপোজিট হিস্টোরি", wd_history: "উইথড্র হিস্টোরি",
+        settings: "সেটিংস",
+        lang_label: "ভাষা", theme_label: "থিম",
+        theme_dark: "নাইট (ডার্ক)", theme_light: "ডে (লাইট)",
+        change_password: "পাসওয়ার্ড পরিবর্তন (রিসেট লিংক)",
+        bet_slip: "বেট স্লিপ", stake: "অ্যামাউন্ট (ODX)", est_win: "সম্ভাব্য রিটার্ন", place_bet: "বেট করুন",
+        save: "সংরক্ষণ", sign_in: "লগইন", create_acc: "অ্যাকাউন্ট তৈরি", back_login: "লগইনে ফিরুন",
+        select_all: "সব সিলেক্ট করুন", delete_selected: "মুছুন", cancel: "বাতিল", delete_bets_opt: "বেট ডিলিট করুন",
+        close: "বন্ধ করুন",
+        pending_lock: "একটি রিকোয়েস্ট পেন্ডিং আছে। অ্যাডমিন অনুমোদনের আগে নতুন রিকোয়েস্ট পাঠানো যাবে না।",
+        posted: "পোস্ট", lock: "লক", not_set: "সেট নেই",
+        yes_btn: "হ্যা", no_btn: "না", yes_no_badge: "OPINION",
+        open: "খোলা", locked: "লকড",
+        no_matches: "এই ক্যাটাগরিতে এখন কোনো সক্রিয় পোস্ট নেই।",
+        no_bets: "এখনও কোনো বেট করা হয়নি।",
+        no_wallet: "কোনো ওয়ালেট হিস্টোরি নেই।",
+        no_dep_hist: "এখনও কোনো ডিপোজিট হিস্টোরি নেই।",
+        no_wd_hist: "এখনও কোনো উইথড্র হিস্টোরি নেই।",
+        betting_on: "আপনি বেট করছেন:",
+        tap_details: "বিস্তারিত ও টাইমিং দেখতে ক্লিক করুন →",
+        sd_pick_lbl: "আপনার পছন্দ", sd_stake_lbl: "স্টেক / অডস", sd_ret_lbl: "রিটার্ন / পেআউট",
+        sd_pub_lbl: "পোস্ট পাবলিশ টাইম", sd_bet_lbl: "আপনি বেট করছেন", sd_lock_lbl: "বেট লক টাইম", sd_set_lbl: "সেটেল টাইম",
+        won_prefix: "জিতেছেন", potential_suffix: "সম্ভাব্য",
+        rej_reason: "রিজেক্টের কারণ",
+        coins_added: (n) => `🎉 +${n} ODX ব্যালেন্সে যোগ হয়েছে!`,
+        bet_submitted: "বেট জমা হয়েছে", bets_hidden: "সিলেক্ট করা বেট মুছে ফেলা হয়েছে",
+        deposit_sent: "ডিপোজিট রিকোয়েস্ট পাঠানো হয়েছে", withdraw_sent: "উইথড্র রিকোয়েস্ট পাঠানো হয়েছে",
+        profile_updated: "প্রোফাইল আপডেট হয়েছে", reset_sent: "রিসেট লিংক পাঠানো হয়েছে",
+        min_stake: "সর্বনিম্ন ১০ ODX", post_locked: "এই পোস্টটি লক করা আছে", no_coins: "পর্যাপ্ত ODX নেই",
+        pending_err: "পেন্ডিং রিকোয়েস্ট আছে", invalid_dep: "সঠিক পরিমাণ ও TrxID দিন",
+        invalid_wd: "সর্বনিম্ন ১০০০ ODX ও অ্যাকাউন্ট দিন", invalid_prof: "সঠিক নাম/ইউজারনেম দিন",
+        turnover_err: (rem, req) => `উইথড্র আনলক করতে আরও ${rem} ODX বেট করুন (৫০% নিয়ম: মোট ${req} ODX প্রয়োজন)।`,
+        turnover_ok: (played, req) => `টার্নওভার পূরণ হয়েছে: ${played} / ${req} ODX বেট করা হয়েছে।`,
+        picker_dep: "ডিপোজিট মেথড", picker_wd: "উইথড্র মেথড", picker_lang: "ভাষা", picker_theme: "থিম",
+        home_feed: "হোম ফিড", default_event: "ইভেন্ট", default_match: "ম্যাচ",
+        status_map: { open: "খোলা", locked: "লকড", pending: "পেন্ডিং", won: "জিতেছেন", lost: "হার", approved: "অনুমোদিত", rejected: "বাতিল", cancelled: "বাতিল" }
+      }
+    };
+
+    let lang = localStorage.getItem("oddix_lang") || "en";
+    let theme = localStorage.getItem("oddix_theme") || "dark";
+    let currentNav = "matches";
+    let activeFeed = "sports";
+    let depMethod = "bKash";
+    let wdMethod = "bKash";
+    let platformCfg = { bkashNumber: "01XXXXXXXXX", nagadNumber: "01XXXXXXXXX", coinsPer100BDT: 1000 };
+    let user = null;
+    let profile = null;
+    let matches = [];
+    let matchesMap = {};
+    let bets = [];
+    let wallet = [];
+    let betDeleteMode = false;
+    let selectedBetIds = new Set();
+    let slip = null;
+    let activeDetailBetId = null;
+    let unsubs = [];
+    let lastKnownCoins = null;
+
+    const $ = (id) => document.getElementById(id);
+    const t = (k) => (TEXT[lang] || TEXT.en)[k] ?? TEXT.en[k] ?? k;
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+
+    function toast(msg, type = "ok") {
+      const el = document.createElement("div");
+      el.className = `toast ${type}`;
+      el.textContent = msg;
+      $("toasts").appendChild(el);
+      setTimeout(() => el.remove(), 3400);
+    }
+
+    function toMs(val) {
+      if (!val) return 0;
+      if (typeof val.toMillis === "function") return val.toMillis();
+      const d = new Date(val).getTime();
+      return Number.isFinite(d) ? d : 0;
+    }
+
+    function fmtTime(val) {
+      const ms = toMs(val);
+      return ms ? new Date(ms).toLocaleString(lang === "bn" ? "bn-BD" : "en-GB", { dateStyle: "medium", timeStyle: "short" }) : t("not_set");
+    }
+
+    function fmtStatus(st) {
+      const key = String(st || "pending").toLowerCase();
+      return (TEXT[lang]?.status_map?.[key]) || TEXT.en.status_map[key] || st;
+    }
+
+    function isEffectivelyLocked(m) {
+      if ((m.status || "open").toLowerCase() !== "open") return true;
+      const lockMs = toMs(m.lockAt);
+      return Boolean(lockMs && Date.now() >= lockMs);
+    }
+
+    function formatPickLabel(pick, postType) {
+      const p = String(pick || "").toLowerCase();
+      if (postType === "yesno" || p === "yes" || p === "no") {
+        if (p === "yes") return t("yes_btn");
+        if (p === "no") return t("no_btn");
+      }
+      if (p === "team1" || p === "1x") return "1X";
+      if (p === "draw" || p === "x") return "X";
+      if (p === "team2" || p === "2") return "2";
+      return String(pick || "-");
+    }
+
+    function getTurnoverStats() {
+      const approvedDep = wallet
+        .filter((r) => r.type === "deposit" && r.status === "approved")
+        .reduce((sum, r) => sum + Number(r.coins || 0), 0);
+      const totalStaked = bets.reduce((sum, b) => sum + Number(b.stake || 0), 0);
+      const required = Math.ceil(approvedDep * 0.5);
+      const remaining = Math.max(0, required - totalStaked);
+      const pct = required > 0 ? Math.min(100, Math.round((totalStaked / required) * 100)) : 100;
+      return { approvedDep, totalStaked, required, remaining, pct, unlocked: remaining === 0 };
+    }
+
+    function updateWithdrawState() {
+      const hasPending = wallet.some((r) => r.status === "pending");
+      const tv = getTurnoverStats();
+      const box = $("turnover-box");
+      const bar = $("turnover-bar");
+      const msg = $("turnover-msg");
+
+      if (tv.required > 0) {
+        box.classList.remove("hidden");
+        bar.style.width = `${tv.pct}%`;
+        bar.classList.toggle("done", tv.unlocked);
+        msg.textContent = tv.unlocked
+          ? t("turnover_ok")(tv.totalStaked, tv.required)
+          : t("turnover_err")(tv.remaining, tv.required);
+      } else {
+        box.classList.add("hidden");
+      }
+
+      $("dep-submit-btn").disabled = hasPending;
+      $("wd-submit-btn").disabled = hasPending || !tv.unlocked;
+    }
+
+    function syncProfileUI(authUser, docData) {
+      const emailPrefix = authUser?.email ? authUser.email.split("@")[0] : "User";
+      const cleanPrefix = emailPrefix.replace(/[^a-zA-Z0-9_]/g, "") || "player";
+      const name = docData?.fullName || docData?.name || docData?.displayName || authUser?.displayName || docData?.username || emailPrefix;
+      const uname = docData?.username || cleanPrefix;
+      const coins = Number(docData?.oddexCoins ?? docData?.virtualPoints ?? 0);
+
+      $("top-coins").textContent = coins;
+      $("prof-display").textContent = name;
+      $("prof-sub").textContent = `@${uname}`;
+    }
+
+    function applyTheme() {
+      document.documentElement.setAttribute("data-theme", theme);
+      localStorage.setItem("oddix_theme", theme);
+      $("theme-picker-label").textContent = theme === "dark" ? t("theme_dark") : t("theme_light");
+    }
+
+    function applyLang() {
+      document.documentElement.lang = lang;
+      const d = TEXT[lang] || TEXT.en;
+      document.querySelectorAll("[data-t]").forEach((el) => {
+        const val = d[el.dataset.t];
+        if (typeof val === "string") el.textContent = val;
+      });
+      const titleMap = {
+        matches: d.matches, bets: d.my_bets, wallet: d.wallet, profile: d.profile,
+        "edit-profile": d.edit_profile, "account-mgmt": d.acc_mgmt,
+        "deposit-history": d.dep_history, "withdraw-history": d.wd_history, settings: d.settings
+      };
+      $("page-title").textContent = titleMap[currentNav] || "ODDIX BET";
+      $("lang-picker-label").textContent = lang === "en" ? "English" : "বাংলা";
+      $("theme-picker-label").textContent = theme === "dark" ? t("theme_dark") : t("theme_light");
+      $("bets-del-btn").textContent = `${t("delete_selected")} (${selectedBetIds.size})`;
+
+      const rate = Number(platformCfg.coinsPer100BDT || 1000);
+      $("rate-note-text").textContent = lang === "bn"
+        ? `নোট: ৳১০০ = ${rate} ওডেক্স কয়েন (ODX)।`
+        : `Note: ৳100 = ${rate} Oddex Coin (ODX).`;
+
+      if (slip && !$("slip").classList.contains("hidden")) {
+        slip.pickLabel = formatPickLabel(slip.pick, slip.postType);
+        $("slip-pick").textContent = `${t("betting_on")} ${slip.pickLabel} @ ${slip.odds.toFixed(2)}x`;
+      }
+
+      if (activeDetailBetId && $("story-sheet-backdrop").classList.contains("open")) {
+        window.__openBetDetail(activeDetailBetId);
+      }
+
+      updateWithdrawState();
+      localStorage.setItem("oddix_lang", lang);
+    }
+
+    function updateDepositNumberUI() {
+      $("deposit-number-display").textContent = depMethod === "Nagad"
+        ? (platformCfg.nagadNumber || "01XXXXXXXXX")
+        : (platformCfg.bkashNumber || "01XXXXXXXXX");
+      $("dep-method-label").textContent = depMethod;
+    }
+
+    function openSheet(title, options, currentVal, onSelect) {
+      $("sheet-title").textContent = title;
+      $("sheet-options").innerHTML = options.map((o) => `
+        <button type="button" class="sheet-opt ${o.value === currentVal ? "active" : ""}" data-val="${esc(o.value)}">
+          <span>${esc(o.label)}</span>
+          <span>${o.value === currentVal ? "✓" : ""}</span>
+        </button>`).join("");
+      $("sheet-options").querySelectorAll(".sheet-opt").forEach((btn) => {
+        btn.addEventListener("click", () => { onSelect(btn.dataset.val); closeSheet(); });
+      });
+      $("sheet-backdrop").classList.add("open");
+    }
+    function closeSheet() { $("sheet-backdrop").classList.remove("open"); }
+    $("sheet-backdrop").addEventListener("click", (e) => { if (e.target === $("sheet-backdrop")) closeSheet(); });
+
+    $("story-sheet-backdrop").addEventListener("click", (e) => {
+      if (e.target === $("story-sheet-backdrop")) { activeDetailBetId = null; $("story-sheet-backdrop").classList.remove("open"); }
+    });
+    $("sd-close").addEventListener("click", () => { activeDetailBetId = null; $("story-sheet-backdrop").classList.remove("open"); });
+
+    $("dep-method-picker").addEventListener("click", () => openSheet(t("picker_dep"), [{ value: "bKash", label: "bKash" }, { value: "Nagad", label: "Nagad" }], depMethod, (v) => { depMethod = v; updateDepositNumberUI(); }));
+    $("wd-method-picker").addEventListener("click", () => openSheet(t("picker_wd"), [{ value: "bKash", label: "bKash" }, { value: "Nagad", label: "Nagad" }], wdMethod, (v) => { wdMethod = v; $("wd-method-label").textContent = v; }));
+    $("lang-picker").addEventListener("click", () => openSheet(t("picker_lang"), [{ value: "en", label: "English" }, { value: "bn", label: "বাংলা" }], lang, (v) => {
+      lang = v; applyLang(); applyTheme(); renderMatches(); renderBets(); renderWallet(); renderSeparateHistories();
+    }));
+    $("theme-picker").addEventListener("click", () => openSheet(t("picker_theme"), [{ value: "dark", label: t("theme_dark") }, { value: "light", label: t("theme_light") }], theme, (v) => { theme = v; applyTheme(); }));
+
+    $("copy-deposit-num").addEventListener("click", async () => {
+      const num = $("deposit-number-display").textContent.trim();
+      try { await navigator.clipboard.writeText(num); toast(t("copied")); } catch { toast(num, "ok"); }
+    });
+
+    document.querySelectorAll("#feed-tabs .feed-tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        activeFeed = tab.dataset.feed;
+        document.querySelectorAll("#feed-tabs .feed-tab").forEach((x) => x.classList.toggle("active", x === tab));
+        renderMatches();
+      });
+    });
+
+    $("bets-dots-btn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      $("bets-dots-menu").classList.toggle("hidden");
+    });
+    document.addEventListener("click", () => { $("bets-dots-menu").classList.add("hidden"); });
+
+    $("bets-enter-del").addEventListener("click", () => {
+      betDeleteMode = true;
+      selectedBetIds.clear();
+      $("bets-dots-menu").classList.add("hidden");
+      $("bets-del-bar").classList.remove("hidden");
+      renderBets();
+    });
+    $("bets-cancel-del").addEventListener("click", () => {
+      betDeleteMode = false;
+      selectedBetIds.clear();
+      $("bets-select-all").checked = false;
+      $("bets-del-bar").classList.add("hidden");
+      renderBets();
+    });
+
+    function setNav(nav) {
+      currentNav = nav;
+      document.querySelectorAll(".view").forEach((v) => v.classList.toggle("active", v.id === `view-${nav}`));
+      const baseNav = ["edit-profile", "settings", "account-mgmt", "deposit-history", "withdraw-history"].includes(nav) ? "profile" : nav;
+      document.querySelectorAll(".side-btn[data-nav]").forEach((b) => b.classList.toggle("active", b.dataset.nav === baseNav));
+      document.querySelectorAll(".b-btn[data-nav]").forEach((b) => b.classList.toggle("active", b.dataset.nav === baseNav));
+      if (nav === "edit-profile" && user) {
+        syncProfileUI(user, profile);
+        const fallbackUname = user.email ? user.email.split("@")[0].replace(/[^a-zA-Z0-9_]/g, "") : "player";
+        $("edit-name").value = profile?.fullName || profile?.name || profile?.displayName || user.displayName || "";
+        $("edit-username").value = profile?.username || fallbackUname;
+        $("edit-email").value = user.email || profile?.email || "";
+      }
+      if (nav === "deposit-history" || nav === "withdraw-history") renderSeparateHistories();
+      $("sidebar").classList.remove("open");
+      $("backdrop").classList.remove("open");
+      applyLang();
+    }
+    document.querySelectorAll("[data-nav]").forEach((el) => el.addEventListener("click", () => setNav(el.dataset.nav)));
+    $("burger").addEventListener("click", () => { $("sidebar").classList.toggle("open"); $("backdrop").classList.toggle("open"); });
+    $("backdrop").addEventListener("click", () => { $("sidebar").classList.remove("open"); $("backdrop").classList.remove("open"); });
+
+    document.querySelectorAll("[data-wtab]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const tTab = btn.dataset.wtab;
+        document.querySelectorAll("[data-wtab]").forEach((b) => b.classList.toggle("active", b === btn));
+        $("wtab-deposit").classList.toggle("hidden", tTab !== "deposit");
+        $("wtab-withdraw").classList.toggle("hidden", tTab !== "withdraw");
+        if (tTab === "withdraw") updateWithdrawState();
+      });
+    });
+
+    $("toggle-signup").addEventListener("click", () => { $("gate-login-form").classList.add("hidden"); $("gate-signup-form").classList.remove("hidden"); });
+    $("toggle-login").addEventListener("click", () => { $("gate-signup-form").classList.add("hidden"); $("gate-login-form").classList.remove("hidden"); });
+
+    $("gate-login-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try { await signInWithEmailAndPassword(auth, $("gate-email").value.trim(), $("gate-password").value); }
+      catch (err) { toast(err.message || "Login failed", "err"); }
+    });
+
+    $("gate-signup-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fullName = $("gate-name").value.trim();
+      const username = $("gate-username").value.trim();
+      const uLower = username.toLowerCase();
+      if (!/^[a-zA-Z0-9_]{3,20}$/.test(username)) return toast("Username: 3-20 chars (a-z, 0-9, _)", "err");
+      try {
+        const cred = await createUserWithEmailAndPassword(auth, $("gate-reg-email").value.trim(), $("gate-reg-pass").value);
+        await updateProfile(cred.user, { displayName: fullName });
+        const userDoc = {
+          uid: cred.user.uid, fullName, username, usernameLower: uLower,
+          email: cred.user.email, oddexCoins: 0, role: "user", createdAt: serverTimestamp()
+        };
+        profile = userDoc;
+        syncProfileUI(cred.user, userDoc);
+
+        try {
+          await runTransaction(db, async (tx) => {
+            const check = await tx.get(doc(db, "usernames", uLower));
+            if (check.exists()) throw new Error("Username taken");
+            tx.set(doc(db, "usernames", uLower), { uid: cred.user.uid, createdAt: serverTimestamp() });
+            tx.set(doc(db, "users", cred.user.uid), userDoc);
+          });
+        } catch (dbErr) {
+          await setDoc(doc(db, "users", cred.user.uid), userDoc, { merge: true });
+          toast(dbErr.message || "Saved profile", "err");
+        }
+      } catch (err) { toast(err.message || "Sign up failed", "err"); }
+    });
+
+    applyTheme();
+    applyLang();
+
+    onAuthStateChanged(auth, async (u) => {
+      unsubs.forEach((fn) => fn());
+      unsubs = [];
+      $("boot-loader").classList.add("hidden");
+
+      if (!u) {
+        user = null;
+        profile = null;
+        lastKnownCoins = null;
+        $("app-shell").classList.add("hidden");
+        $("auth-gate").classList.remove("hidden");
+        return;
+      }
+
+      user = u;
+      $("auth-gate").classList.add("hidden");
+      $("app-shell").classList.remove("hidden");
+      syncProfileUI(u, profile);
+      applyLang();
+
+      const userRef = doc(db, "users", u.uid);
+      try {
+        const initialSnap = await getDoc(userRef);
+        if (initialSnap.exists()) {
+          profile = initialSnap.data();
+          syncProfileUI(u, profile);
+        } else {
+          const emailPrefix = u.email ? u.email.split("@")[0] : "User";
+          const fallbackUname = emailPrefix.replace(/[^a-zA-Z0-9_]/g, "").toLowerCase() || "player";
+          const fallbackDoc = {
+            uid: u.uid, fullName: u.displayName || emailPrefix, username: fallbackUname,
+            usernameLower: fallbackUname, email: u.email || "", oddexCoins: 0, role: "user", createdAt: serverTimestamp()
+          };
+          profile = fallbackDoc;
+          syncProfileUI(u, fallbackDoc);
+          await setDoc(userRef, fallbackDoc, { merge: true });
+        }
+      } catch (err) {
+        console.error("Initial profile check:", err);
+      }
+
+      unsubs.push(onSnapshot(doc(db, "config", "platform"), (snap) => {
+        if (snap.exists()) { platformCfg = { ...platformCfg, ...snap.data() }; updateDepositNumberUI(); applyLang(); }
+      }, (err) => console.error("config listener:", err)));
+
+      unsubs.push(onSnapshot(userRef, (snap) => {
+        if (!snap.exists()) return;
+        profile = snap.data();
+        const coins = Number(profile?.oddexCoins ?? profile?.virtualPoints ?? 0);
+        if (lastKnownCoins !== null && coins > lastKnownCoins) {
+          toast(t("coins_added")(coins - lastKnownCoins));
+        }
+        lastKnownCoins = coins;
+        syncProfileUI(u, profile);
+      }, (err) => console.error("user listener:", err)));
+
+      unsubs.push(onSnapshot(query(collection(db, "matches"), where("status", "!=", "settled")), (snap) => {
+        matches = snap.docs.map((d) => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => (toMs(b.createdAt) || toMs(b.publishedAtIso)) - (toMs(a.createdAt) || toMs(a.publishedAtIso)));
+        matchesMap = Object.fromEntries(matches.map((m) => [m.id, m]));
+        renderMatches();
+        renderBets();
+      }, (err) => {
+        console.error("matches listener:", err);
+        toast("Matches sync error", "err");
+      }));
+
+      unsubs.push(onSnapshot(query(collection(db, "bets"), where("userId", "==", u.uid)), (snap) => {
+        bets = snap.docs.map((d) => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => (toMs(b.createdAt) || toMs(b.placedAtIso)) - (toMs(a.createdAt) || toMs(a.placedAtIso)));
+        renderBets();
+        updateWithdrawState();
+      }, (err) => {
+        console.error("bets listener:", err);
+        toast("Bets sync error", "err");
+      }));
+
+      unsubs.push(onSnapshot(query(collection(db, "walletRequests"), where("userId", "==", u.uid)), (snap) => {
+        wallet = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+        const hasPending = wallet.some((r) => r.status === "pending");
+        $("notif-dot").classList.toggle("hidden", !hasPending);
+        $("pending-lock-banner").classList.toggle("hidden", !hasPending);
+        updateWithdrawState();
+        renderWallet();
+        renderSeparateHistories();
+      }, (err) => console.error("wallet listener:", err)));
+    });
+
+    /* Reduced re-render frequency (60s instead of 15s) to prevent UI lag */
+    setInterval(() => { if (currentNav === "matches" && matches.length) renderMatches(); }, 60000);
+
+    function renderMatches() {
+      const el = $("matches-grid");
+      const activeMatches = matches.filter((m) => {
+        if ((m.status || "open").toLowerCase() === "settled") return false;
+        const isYN = m.postType === "yesno";
+        return activeFeed === "opinion" ? isYN : !isYN;
+      });
+      if (!activeMatches.length) { el.innerHTML = `<div class="empty">${esc(t("no_matches"))}</div>`; return; }
+
+      el.innerHTML = activeMatches.map((m) => {
+        const locked = isEffectivelyLocked(m);
+        const stKey = locked ? "locked" : "open";
+        const isYN = m.postType === "yesno";
+        const category = m.league || (isYN ? t("yes_no_badge") : t("default_match"));
+        const timingHtml = `
+          <div class="timing-strip">
+            <div>${esc(t("posted"))}: <strong>${esc(fmtTime(m.createdAt || m.publishedAtIso))}</strong></div>
+            <div>${esc(t("lock"))}: <strong>${esc(fmtTime(m.lockAt))}</strong></div>
+          </div>`;
+
+        if (isYN) {
+          const title = m.question || t("default_event");
+          const yOdds = Number(m.odds1X ?? 1.9);
+          const nOdds = Number(m.odds2 ?? 1.9);
+          return `
+            <article class="match-card">
+              <div class="match-meta">
+                <span>${esc(category)}</span>
+                <div style="display:flex; gap:5px;">
+                  <span class="badge badge-yn">${esc(t("yes_no_badge"))}</span>
+                  <span class="badge badge-${stKey}">${esc(fmtStatus(stKey))}</span>
+                </div>
+              </div>
+              <div class="match-title">${esc(title)}</div>
+              ${timingHtml}
+              <div class="odds-grid yn-grid">
+                <button class="odd-btn yes-btn" ${locked ? "disabled" : ""} data-mid="${esc(m.id)}" data-pick="yes" data-odd="${yOdds}">
+                  <span class="odd-k">${esc(t("yes_btn"))}</span><span class="odd-v">${yOdds.toFixed(2)}</span>
+                </button>
+                <button class="odd-btn no-btn" ${locked ? "disabled" : ""} data-mid="${esc(m.id)}" data-pick="no" data-odd="${nOdds}">
+                  <span class="odd-k">${esc(t("no_btn"))}</span><span class="odd-v">${nOdds.toFixed(2)}</span>
+                </button>
+              </div>
+            </article>`;
+        }
+
+        const o1 = Number(m.odds1X ?? 1.5);
+        const ox = Number(m.oddsX ?? 3.0);
+        const o2 = Number(m.odds2 ?? 2.0);
+        return `
+          <article class="match-card">
+            <div class="match-meta"><span>${esc(category)}</span><span class="badge badge-${stKey}">${esc(fmtStatus(stKey))}</span></div>
+            <div class="match-title">${esc(m.team1 || "Team 1")} vs ${esc(m.team2 || "Team 2")}</div>
+            ${timingHtml}
+            <div class="odds-grid">
+              <button class="odd-btn" ${locked ? "disabled" : ""} data-mid="${esc(m.id)}" data-pick="1X" data-odd="${o1}">
+                <span class="odd-k">1X</span><span class="odd-v">${o1.toFixed(2)}</span>
+              </button>
+              <button class="odd-btn" ${locked ? "disabled" : ""} data-mid="${esc(m.id)}" data-pick="X" data-odd="${ox}">
+                <span class="odd-k">X</span><span class="odd-v">${ox.toFixed(2)}</span>
+              </button>
+              <button class="odd-btn" ${locked ? "disabled" : ""} data-mid="${esc(m.id)}" data-pick="2" data-odd="${o2}">
+                <span class="odd-k">2</span><span class="odd-v">${o2.toFixed(2)}</span>
+              </button>
+            </div>
+          </article>`;
+      }).join("");
+
+      el.querySelectorAll(".odd-btn").forEach((btn) => btn.addEventListener("click", () => {
+        const m = matchesMap[btn.dataset.mid];
+        if (!m || isEffectivelyLocked(m)) return toast(t("post_locked"), "err");
+        const isYN = m.postType === "yesno";
+        const pick = btn.dataset.pick;
+        slip = {
+          matchId: m.id,
+          postType: isYN ? "yesno" : "match",
+          category: m.league || (isYN ? t("yes_no_badge") : t("default_match")),
+          title: isYN ? (m.question || t("default_event")) : `${m.team1} vs ${m.team2}`,
+          pick,
+          pickLabel: formatPickLabel(pick, isYN ? "yesno" : "match"),
+          odds: Number(btn.dataset.odd)
+        };
+        el.querySelectorAll(".odd-btn").forEach((b) => b.classList.toggle("selected", b === btn));
+        $("slip").classList.remove("hidden");
+        $("slip-category").textContent = slip.category;
+        $("slip-match").textContent = slip.title;
+        $("slip-pick").textContent = `${t("betting_on")} ${slip.pickLabel} @ ${slip.odds.toFixed(2)}x`;
+        updateSlip();
+      }));
+    }
+
+    function updateSlip() {
+      const s = Number($("slip-stake").value || 0);
+      $("slip-win").value = slip ? `${Math.round(s * slip.odds)} ODX` : "0 ODX";
+    }
+    $("slip-stake").addEventListener("input", updateSlip);
+    $("slip-close").addEventListener("click", () => { slip = null; $("slip").classList.add("hidden"); });
+
+    /* ATOMIC BET TRANSACTION: Deduct balance and create bet document together */
+    $("slip-submit").addEventListener("click", async () => {
+      if (!slip || !user) return;
+      const stake = Number($("slip-stake").value || 0);
+      if (stake < 10) return toast(t("min_stake"), "err");
+      const m = matchesMap[slip.matchId];
+      if (!m || isEffectivelyLocked(m)) return toast(t("post_locked"), "err");
+
+      const btn = $("slip-submit");
+      btn.disabled = true;
+
+      try {
+        const userRef = doc(db, "users", user.uid);
+        const betRef = doc(collection(db, "bets"));
+        const potentialReturn = Math.round(stake * slip.odds);
+
+        await runTransaction(db, async (tx) => {
+          const uSnap = await tx.get(userRef);
+          if (!uSnap.exists()) throw new Error("User profile not found");
+          const cur = Number(uSnap.data()?.oddexCoins ?? 0);
+          if (cur < stake) throw new Error(t("no_coins"));
+
+          tx.update(userRef, { oddexCoins: cur - stake });
+          tx.set(betRef, {
+            userId: user.uid,
+            matchId: slip.matchId,
+            matchTitle: slip.title,
+            category: slip.category,
+            postType: slip.postType,
+            pick: slip.pick,
+            odds: Number(slip.odds),
+            stake,
+            potentialReturn,
+            status: "pending",
+            hiddenByUser: false,
+            placedAtIso: new Date().toISOString(),
+            createdAt: serverTimestamp()
+          });
+        });
+
+        toast(t("bet_submitted"));
+        $("slip-stake").value = "";
+        updateSlip();
+        $("slip").classList.add("hidden");
+        slip = null;
+      } catch (e) {
+        toast(e?.message || "Bet failed", "err");
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    window.__openBetDetail = (betId) => {
+      if (betDeleteMode) return;
+      const b = bets.find((x) => x.id === betId);
+      if (!b) return;
+      activeDetailBetId = betId;
+      const m = matchesMap[b.matchId] || {};
+      $("sd-category").textContent = b.category || m.league || t("home_feed");
+      $("sd-title").textContent = b.matchTitle || m.question || `${m.team1 || ""} vs ${m.team2 || ""}`;
+      $("sd-status").textContent = fmtStatus(b.status || "pending");
+      $("sd-status").className = `badge badge-${b.status || "pending"}`;
+      $("sd-pick").textContent = formatPickLabel(b.pick, b.postType || m.postType);
+      $("sd-stake").textContent = `${b.stake} ODX @ ${Number(b.odds || 0).toFixed(2)}x`;
+      $("sd-return").textContent = b.status === "won"
+        ? `${t("won_prefix")}: ${b.payout || b.potentialReturn} ODX`
+        : `${b.potentialReturn} ODX (${t("potential_suffix")})`;
+
+      $("sd-published").textContent = fmtTime(m.createdAt || m.publishedAtIso);
+      $("sd-bet-time").textContent = fmtTime(b.createdAt || b.placedAtIso);
+      $("sd-lock-time").textContent = fmtTime(m.lockAt);
+      $("sd-soldout-time").textContent = fmtTime(b.settledAt || m.settledAt);
+
+      const noteEl = $("sd-note");
+      if (m.resultNote) {
+        noteEl.textContent = `🏆 ${m.resultNote}`;
+        noteEl.classList.remove("hidden");
+      } else {
+        noteEl.classList.add("hidden");
+      }
+      $("story-sheet-backdrop").classList.add("open");
+    };
+
+    function renderBets() {
+      const el = $("bets-list");
+      const visible = bets.filter((b) => !b.hiddenByUser);
+      $("bets-del-btn").disabled = selectedBetIds.size === 0;
+      $("bets-del-btn").textContent = `${t("delete_selected")} (${selectedBetIds.size})`;
+
+      if (!visible.length) { el.innerHTML = `<div class="empty">${esc(t("no_bets"))}</div>`; return; }
+      el.innerHTML = visible.map((b) => {
+        const m = matchesMap[b.matchId] || {};
+        const pickText = formatPickLabel(b.pick, b.postType || m.postType);
+        const winCls = b.status === "won" ? "winner-green" : "";
+        const checked = selectedBetIds.has(b.id) ? "checked" : "";
+        return `
+          <div class="list-item clickable ${winCls}" onclick="window.__openBetDetail('${esc(b.id)}')">
+            <div style="display:flex; gap:10px; align-items:flex-start; flex:1;">
+              ${betDeleteMode ? `
+                <input type="checkbox" class="bet-cb" data-id="${esc(b.id)}" ${checked}
+                  onclick="event.stopPropagation();" style="margin-top:4px; width:16px; height:16px;" />
+              ` : ""}
+              <div style="flex:1;">
+                <div style="font-weight:700; font-size:14px;">${esc(b.matchTitle)} — ${esc(pickText)} (${Number(b.odds).toFixed(2)}x)</div>
+                <div style="font-size:12px; color:var(--text-secondary); margin-top:3px;">
+                  ${esc(t("stake"))}: ${b.stake} ODX • ${esc(t("est_win"))}: ${b.potentialReturn} ODX • ${esc(fmtTime(b.createdAt || b.placedAtIso))}
+                </div>
+                ${!betDeleteMode ? `<div style="font-size:11px; color:var(--accent); margin-top:4px; font-weight:600;">${esc(t("tap_details"))}</div>` : ""}
+                ${m.resultNote ? `<div class="result-note">🏆 ${esc(m.resultNote)}</div>` : ""}
+              </div>
+            </div>
+            <span class="badge badge-${esc(b.status || "pending")}">${esc(fmtStatus(b.status || "pending"))}</span>
+          </div>`;
+      }).join("");
+    }
+
+    $("bets-select-all").addEventListener("change", (e) => {
+      selectedBetIds.clear();
+      document.querySelectorAll(".bet-cb").forEach((cb) => {
+        cb.checked = e.target.checked;
+        if (e.target.checked) selectedBetIds.add(cb.dataset.id);
+      });
+      $("bets-del-btn").disabled = selectedBetIds.size === 0;
+      $("bets-del-btn").textContent = `${t("delete_selected")} (${selectedBetIds.size})`;
+    });
+
+    $("bets-list").addEventListener("change", (e) => {
+      const cb = e.target.closest(".bet-cb");
+      if (!cb) return;
+      if (cb.checked) selectedBetIds.add(cb.dataset.id);
+      else selectedBetIds.delete(cb.dataset.id);
+      $("bets-del-btn").disabled = selectedBetIds.size === 0;
+      $("bets-del-btn").textContent = `${t("delete_selected")} (${selectedBetIds.size})`;
+    });
+
+    $("bets-del-btn").addEventListener("click", async () => {
+      if (!selectedBetIds.size) return;
+      try {
+        await Promise.all([...selectedBetIds].map((id) => updateDoc(doc(db, "bets", id), { hiddenByUser: true })));
+        selectedBetIds.clear();
+        betDeleteMode = false;
+        $("bets-select-all").checked = false;
+        $("bets-del-bar").classList.add("hidden");
+        renderBets();
+        toast(t("bets_hidden"));
+      } catch (err) { toast(err.message || "Delete failed", "err"); }
+    });
+
+    $("deposit-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (wallet.some((r) => r.status === "pending")) return toast(t("pending_err"), "err");
+      const bdt = Number($("dep-bdt").value || 0);
+      const trxId = $("dep-trx").value.trim();
+      const rate = Number(platformCfg.coinsPer100BDT || 1000);
+      if (bdt < 100 || !trxId) return toast(t("invalid_dep"), "err");
+      try {
+        await addDoc(collection(db, "walletRequests"), {
+          userId: user.uid, type: "deposit", method: depMethod,
+          amountBDT: bdt, coins: Math.round((bdt / 100) * rate), trxId,
+          status: "pending", createdAt: serverTimestamp()
+        });
+        toast(t("deposit_sent"));
+        $("deposit-form").reset();
+        $("dep-bdt").value = 100;
+      } catch (err) { toast(err.message || "Error", "err"); }
+    });
+
+    $("withdraw-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (wallet.some((r) => r.status === "pending")) return toast(t("pending_err"), "err");
+      const tv = getTurnoverStats();
+      if (!tv.unlocked) return toast(t("turnover_err")(tv.remaining, tv.required), "err");
+
+      const coins = Number($("wd-coins").value || 0);
+      const acc = $("wd-acc").value.trim();
+      const bal = Number(profile?.oddexCoins ?? profile?.virtualPoints ?? 0);
+      if (coins < 1000 || !acc) return toast(t("invalid_wd"), "err");
+      if (coins > bal) return toast(t("no_coins"), "err");
+      try {
+        await addDoc(collection(db, "walletRequests"), {
+          userId: user.uid, type: "withdraw", method: wdMethod,
+          account: acc, coins, status: "pending", createdAt: serverTimestamp()
+        });
+        toast(t("withdraw_sent"));
+        $("withdraw-form").reset();
+      } catch (err) { toast(err.message || "Error", "err"); }
+    });
+
+    function buildWalletCardHtml(r) {
+      const typeLabel = lang === "bn"
+        ? (r.type === "deposit" ? "ডিপোজিট" : "উইথড্র")
+        : String(r.type || "").toUpperCase();
+      const subLabel = r.trxId
+        ? `TrxID: ${esc(r.trxId)}`
+        : `${lang === "bn" ? "অ্যাকাউন্ট" : "Account"}: ${esc(r.account || "")}`;
+      return `
+        <div class="list-item">
+          <div style="flex:1;">
+            <div style="font-weight:700; font-size:14px;">${esc(typeLabel)} • ${r.coins} ODX (${esc(r.method)})</div>
+            <div style="font-size:12px; color:var(--text-secondary); margin-top:2px;">${subLabel} • ${esc(fmtTime(r.createdAt))}</div>
+            ${r.status === "rejected" && r.rejectReason ? `<div class="reject-note">❌ ${esc(t("rej_reason"))}: ${esc(r.rejectReason)}</div>` : ""}
+          </div>
+          <span class="badge badge-${esc(r.status || "pending")}">${esc(fmtStatus(r.status || "pending"))}</span>
+        </div>`;
+    }
+
+    function renderWallet() {
+      const el = $("wallet-list");
+      if (!wallet.length) { el.innerHTML = `<div class="empty">${esc(t("no_wallet"))}</div>`; return; }
+      el.innerHTML = wallet.map(buildWalletCardHtml).join("");
+    }
+
+    function renderSeparateHistories() {
+      const depEl = $("dep-history-list");
+      const wdEl = $("wd-history-list");
+      const deps = wallet.filter((r) => r.type === "deposit");
+      const wds = wallet.filter((r) => r.type === "withdraw");
+      depEl.innerHTML = deps.length ? deps.map(buildWalletCardHtml).join("") : `<div class="empty">${esc(t("no_dep_hist"))}</div>`;
+      wdEl.innerHTML = wds.length ? wds.map(buildWalletCardHtml).join("") : `<div class="empty">${esc(t("no_wd_hist"))}</div>`;
+    }
+
+    $("edit-profile-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fullName = $("edit-name").value.trim();
+      const username = $("edit-username").value.trim();
+      const uLower = username.toLowerCase();
+      const newEmail = $("edit-email").value.trim();
+      if (fullName.length < 2 || !/^[a-zA-Z0-9_]{3,20}$/.test(username)) return toast(t("invalid_prof"), "err");
+      try {
+        await updateProfile(user, { displayName: fullName });
+        if (newEmail && newEmail !== user.email) {
+          await updateEmail(user, newEmail);
+        }
+        const updatedDoc = {
+          uid: user.uid, fullName, username, usernameLower: uLower,
+          email: newEmail || user.email, updatedAt: serverTimestamp()
+        };
+        profile = { ...(profile || {}), ...updatedDoc };
+        syncProfileUI(user, profile);
+
+        const oldLower = (profile?.usernameLower || profile?.username || "").toLowerCase();
+        await runTransaction(db, async (tx) => {
+          if (uLower !== oldLower) {
+            const targetSnap = await tx.get(doc(db, "usernames", uLower));
+            if (targetSnap.exists()) throw new Error("Username already taken");
+            tx.set(doc(db, "usernames", uLower), { uid: user.uid, createdAt: serverTimestamp() });
+          }
+          tx.set(doc(db, "users", user.uid), updatedDoc, { merge: true });
+        });
+        toast(t("profile_updated"));
+        setNav("profile");
+      } catch (err) { toast(err.message || "Update failed", "err"); }
+    });
+
+    $("reset-pass-btn").addEventListener("click", async () => {
+      try { await sendPasswordResetEmail(auth, user.email); toast(t("reset_sent")); }
+      catch (err) { toast(err.message || "Failed", "err"); }
+    });
+
+    async function logout() {
+      unsubs.forEach((fn) => fn());
+      unsubs = [];
+      await signOut(auth);
+      setNav("matches");
+    }
+    $("side-logout").addEventListener("click", logout);
+    $("prof-logout").addEventListener("click", logout);
+  </script>
+</body>
+</html>
